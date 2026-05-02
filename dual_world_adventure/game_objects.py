@@ -96,13 +96,22 @@ class Monster(pygame.sprite.Sprite):
             return
             
         if self.dead:
-            alpha = int(255 * (self.death_timer / 30))
+            safe_timer = max(0, self.death_timer)
+            alpha = int(255 * (safe_timer / 30))
+            scale_factor = max(0.1, safe_timer / 30)
+            new_size = max(1, int(36 * scale_factor))
+            
             if current_world == WORLD_REAL:
                 image = self.assets['real_monster'].copy()
             else:
                 image = self.assets['shadow_monster'].copy()
             image.set_alpha(alpha)
-            scaled_image = pygame.transform.scale(image, (int(36 * (self.death_timer / 30)), int(36 * (self.death_timer / 30))))
+            scaled_image = pygame.transform.scale(image, (new_size, new_size))
+            
+            offset_x = (36 - new_size) // 2
+            offset_y = (36 - new_size) // 2
+            draw_x = self.rect.x - camera_x + offset_x
+            draw_y = self.rect.y - camera_y + offset_y
         else:
             if current_world == WORLD_REAL:
                 image = self.assets['real_monster']
@@ -112,8 +121,10 @@ class Monster(pygame.sprite.Sprite):
             if not self.facing_right:
                 image = pygame.transform.flip(image, True, False)
             scaled_image = image
+            draw_x = self.rect.x - camera_x
+            draw_y = self.rect.y - camera_y
             
-        screen.blit(scaled_image, (self.rect.x - camera_x, self.rect.y - camera_y))
+        screen.blit(scaled_image, (draw_x, draw_y))
 
 
 class Key(pygame.sprite.Sprite):
